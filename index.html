@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>babasözlük</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💧</text></svg>">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: #fff;
+      color: #000;
+      line-height: 1.5;
+    }
+    a { color: #008000; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Header */
+    .header {
+      border-bottom: 1px solid #e0e0e0;
+      padding: 12px 20px 0;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 1.25rem;
+    }
+    .logo-baba { color: #000; }
+    .logo-sozluk { color: #008000; }
+    .logo-icon { font-size: 1.5rem; }
+    .search-wrap {
+      flex: 1;
+      min-width: 200px;
+      display: flex;
+      align-items: center;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .search-wrap input {
+      flex: 1;
+      border: none;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+    }
+    .search-wrap input::placeholder { color: #888; }
+    .search-wrap button {
+      background: #008000;
+      color: #fff;
+      border: none;
+      padding: 10px 14px;
+      cursor: pointer;
+    }
+    .nav {
+      display: flex;
+      gap: 20px;
+      padding: 12px 0;
+      font-size: 0.9rem;
+    }
+    .nav a { color: #000; }
+
+    /* Main */
+    .main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .topic-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .topic-title-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .topic-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 0;
+    }
+    .sort-bar {
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      color: #666;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sort-bar label { font-weight: 500; }
+    .sort-bar select {
+      padding: 6px 10px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      background: #fff;
+    }
+
+    /* Entry */
+    .entry {
+      border: 1px solid #e8e8e8;
+      border-radius: 6px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      background: #fff;
+      position: relative;
+    }
+    .entry-text {
+      margin: 0 0 12px 0;
+      padding-right: 80px;
+      font-size: 0.95rem;
+    }
+    .entry-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .entry-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 0.85rem;
+    }
+    .entry-actions span {
+      cursor: pointer;
+      padding: 2px 6px;
+      color: #666;
+    }
+    .entry-actions span:hover { color: #008000; }
+    .entry-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .entry-user {
+      text-align: right;
+    }
+    .entry-username {
+      color: #008000;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .entry-date {
+      font-size: 0.8rem;
+      color: #888;
+    }
+    .entry-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #e0e0e0 0%, #f5f5f5 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #666;
+      font-size: 1.25rem;
+      overflow: hidden;
+      position: relative;
+    }
+    .entry-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .entry-avatar .avatar-fallback {
+      display: none;
+      position: absolute;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #666;
+      font-size: 1rem;
+    }
+    .entry-avatar .avatar-fallback.show { display: flex; }
+    .entry-share {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      display: flex;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: #888;
+    }
+    .entry-share span { cursor: pointer; }
+
+    .load-more {
+      display: block;
+      width: 100%;
+      max-width: 300px;
+      margin: 20px auto;
+      padding: 12px;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .load-more:hover { background: #f8f8f8; }
+
+    .scroll-top {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 44px;
+      height: 44px;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      background: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      color: #666;
+    }
+    .scroll-top:hover { background: #f5f5f5; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-top">
+      <a href="#" class="logo">
+        <span class="logo-icon">💧</span>
+        <span class="logo-baba">baba</span><span class="logo-sozluk">sözlük</span>
+      </a>
+      <div class="search-wrap">
+        <input type="text" placeholder="başlık, #entry, @yazar" />
+        <button type="button" aria-label="Ara">🔍</button>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="#">iyi ki</a>
+      <a href="#">doğdun</a>
+      <a href="#">babişkomuz</a>
+      <a href="#">seni</a>
+      <a href="#">seviyoruz</a>
+    </nav>
+  </header>
+
+  <main class="main">
+    <div class="topic-title-wrap">
+      <img src="images/baba.png" alt="" class="topic-title-avatar" />
+      <h1 class="topic-title">oğuz tabağ</h1>
+    </div>
+    <div class="sort-bar">
+      <span class="sort-label">kullanıcı</span>
+      <select id="user-filter" aria-label="Kullanıcı">
+        <option value="">tümü</option>
+        <option value="cer">cer</option>
+        <option value="mems">mems</option>
+        <option value="bızbız">bızbız</option>
+        <option value="babaece">babaece</option>
+      </select>
+    </div>
+    <div id="entries-container"></div>
+    <button type="button" class="load-more" id="load-more" style="display:none;">daha fazla entry</button>
+  </main>
+
+  <button type="button" class="scroll-top" id="scroll-top" aria-label="Yukarı">↑</button>
+
+  <script>
+    const USERS = ['cer', 'mems', 'bızbız', 'babaece'];
+
+    const ENTRIES = [
+      { user: 'cer', text: 'Sabahın 4\'üne kadar kızıyla sınava çalışmak yerine sınavına sayfalarca kopya hazırlayan ilk ve tek baba.' },
+      { user: 'cer', text: 'Ders çalışırken surpriz getirdiğin otuz kisilik meyve salatan kadar güzel bir motivasyon olamaz.' },
+      { user: 'cer', text: 'Ne zaman evde bir meyveye ya da herhangi bir yemeğe "aaa çok güzelmiş" desek ertesi gün evi kasa kasa onunla dolduruyosun, pastırma da bunun sayesinde en cok yediğim ve sevdiğim şey oldu.' },
+      { user: 'cer', text: 'Senin yasında kaç insan tekrar tekrar bizimle Disneyland\'deki Rock \'n\' Roller Coaster\'a binebilir, resmen superman!' },
+      { user: 'cer', text: 'Bu sene kayakta ilk defa bir off-pistin sonu gelmeyecek sandım ama sayende bulduk telefeliği de binip aşağı indik. Hem dizim ölmüş hem soğuktan ellerim donmuş hem de ateşim vardı ama sayende kurtuldum.  İyi ki benle gelmişsin gerek yok dememe rağmen yoksa Ece gibi dağın ortasında ağlayabilirdim bile.' },
+      { user: 'cer', text: 'Yazın bana İzmir\'de bir yolun kenarında araba kullanmayı öğretirken arabanın arkasını direğe çarptığımdaki suratını unutamıyorum. Elinde de açık bir su şişesi vardı heryerine dökülmüştü. Hatıladığım en komik anılarımızdan.' },
+      { user: 'cer', text: 'Ankara tiktoklarımızı ve hergün sıkılmadan Quick China\'ya gidişlerimizi asla unutmicaaam.' },
+      { user: 'cer', text: 'En sevdiğim aktivitelerden biri sen araba kullanırken bizim üst camdan çıkmamız. Tam roller coaster gibiydi.' },
+      { user: 'babaece', text: 'aksiyon filmi izlemek istedigimizde her sectigimiz filme "ben izledim" diyip, "ama yine izlerim" cumlesinin gelmesine dua ettiren kimse.' },
+      { user: 'babaece', text: 'bir keresinde hava atayim derken scooter\'dan dusmustu. cocuklar kosup iyi mi diye bakmaya gelmisti. asla unutmamıyorum havada iki kocaman bacak.' },
+      { user: 'babaece', text: 'bana gunaydin tavuklu pilavı sevdiren insan. ne zaman gitsem hep onu aliyorum ve aklıma küçükken gittiğimzde hep onu alışın ve üstüne tuz karabiber atışın geliyor.' },
+      { user: 'babaece', text: 'gecenin bir yarısı acıkıp mutfakta en gurme akla gelmeyecek yemek kombinasyonlarını yapma yetkinligine sahip.' },
+      { user: 'babaece', text: 'herkesin aklına ahtapotla kazınmış sürücü. "oğuz eskiden ahtapot yapardı" - öykü. ve hayir, yemek olan ahtapot değil, arabayi hızlıca sağa sola sürme anlamına gelen ahtapot.' },
+      { user: 'babaece', text: 'her restoranın eğer mutfağı gören bir yeri varsa oraya oturan ve temiz mi diye izleyen, çatal bıçağı peçeteyle silen titizlik abidesi. (sanırım bulaşıcı bir durum)' },
+      { user: 'babaece', text: 'çocuklarını evden çıkan bir kaydırak yapılabileceğine, küçük odadaki yatağın arkasına parmak iziyle açılan bir kada yapabileceğine (2011 yılında!), eğer 30 gün tek uyursak köpek alacağına ikna etme yetkinliğine sahip kişi.' },
+      { user: 'babaece', text: 'spotify\'ında bütün çocuklarının sevdiği ve arabada dinlediği şarkıların olduğu bir playlisti var.' },
+      { user: 'babaece', text: 'en üst kattaki odayı double yatakla bir film odasina çevirip her cuma hepimiz orada film gecesi yapardık.' },
+      { user: 'babaece', text: 'okulda matematik ve fiziği geçmemi sağlayan, hafif zorba güç. parmaklarımla saydığım için az laf yemedim. hala öyle saydığımda korkuyorum kendisi beni görürse diye.' },
+      { user: 'babaece', text: 'bizimle phineas ve ferb ve coop cat\'e karşı izleyen ve gerçekten sevdiğine inandıran kişi. sanki çizgi film değil de yetişkinlerin de sevdiği bir show gibi aklımda kaldılar.' },
+      { user: 'babaece', text: 'ehliyeti alması için manuel araba kiralayan, son gün "ver ben hızlı gideyim" diye sürücü koltuğuna geçen, ilk dakikada arabayı kaldırıma çizen, sonra arabayı geri kaldırımın yanına sürüp tutanak tutan, sonra bir şeyi değiştirmek için yeni bir tutanak tutan, eskisini yırtayım derken yazdığı yeni tutanağı yırtan, muhteşem baba.' },
+      { user: 'babaece', text: 'trafikte 30\' la giden korkak kızına "ya hızlan hadi 90-100 e çık" diyen, sonraki yıllarda da her yıl 1-2 araba çiziğine ve kazasına rağmen hala ona güvenen baba. (umarım güveniyordur yani)' },
+      { user: 'babaece', text: 'Sayılara hiç unutmadığım anlamlar kazandıran kişi. 2 senin banan mickey, 4 git g*tunu ört, 5, 10 git yatağa kon.' },
+      { user: 'bızbız', text: 'Zaman algısı yerinde olmayan bir insan. 10 sn boyunca gözüm kapalı şekilde durup uyumazsam film izleme sözü verirdi. 1 kere bile o 10 saniye bitmedi.' },
+      { user: 'bızbız', text: 'Hiç bir şeye olmaz demiyordu o yüzden her şeyin yapılabilecek olduğuna ikna oldum her zaman. Gerçekçi düşünme fonksiyonları yerinde olmayabilir.' },
+      { user: 'bızbız', text: 'Kimin olduğumu gıdıklayıp aklıma kazıyan kişi.' },
+      { user: 'mems', text: 'Birde vadi İstanbul\'da defuckto diye bağırması. Defacto diye bağıran tek kisi olabilir.' },
+      { user: 'mems', text: 'Bir keresinde bisikletle gittiğimizde yokuştan çıkarken bisikletin ön tekeri düşüp yokuşta düşmüştü çalışanların önünde' }
+    ];
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function getInitial(name) {
+      if (name === 'bızbız') return 'B';
+      return name.charAt(0).toUpperCase();
+    }
+    function getAvatarFilename(user) {
+      if (user === 'bızbız') return 'images/bizbiz.jpg';
+      return 'images/' + user + '.jpg';
+    }
+
+    function randomTime() {
+      const d = new Date();
+      d.setDate(d.getDate() - Math.floor(Math.random() * 7));
+      const h = 10 + Math.floor(Math.random() * 12);
+      const m = Math.floor(Math.random() * 60);
+      return d.toLocaleDateString('tr-TR') + ' ' + String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0');
+    }
+
+    function getFilteredEntries() {
+      const filter = document.getElementById('user-filter').value;
+      if (!filter) return ENTRIES;
+      return ENTRIES.filter(e => e.user === filter);
+    }
+
+    function renderEntries() {
+      const filtered = getFilteredEntries();
+      const shuffled = shuffle(filtered);
+      const container = document.getElementById('entries-container');
+      container.innerHTML = shuffled.map((e, i) => `
+        <article class="entry" data-entry="${i + 1}">
+          <div class="entry-share">
+            <span title="Paylaş">↗</span>
+            <span title="Seçenekler">⋯</span>
+          </div>
+          <p class="entry-text">${e.text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
+          <div class="entry-footer">
+            <div class="entry-actions">
+              <span title="Beğen">♡</span>
+              <span title="Beğenme">▬</span>
+            </div>
+            <div class="entry-meta">
+              <div class="entry-user">
+                <div class="entry-username">${e.user}</div>
+                <div class="entry-date">${randomTime()}</div>
+              </div>
+              <div class="entry-avatar" title="Profil: ${e.user}">
+                <img src="${getAvatarFilename(e.user)}" alt="${e.user}" onerror="this.style.display='none'; this.nextElementSibling.classList.add('show');" />
+                <span class="avatar-fallback">${getInitial(e.user)}</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    document.getElementById('scroll-top').addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.getElementById('user-filter').addEventListener('change', renderEntries);
+
+    renderEntries();
+  </script>
+</body>
+</html>
