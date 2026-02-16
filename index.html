@@ -333,11 +333,7 @@
     }
 
     function randomTime() {
-      const d = new Date();
-      d.setDate(d.getDate() - Math.floor(Math.random() * 7));
-      const h = 10 + Math.floor(Math.random() * 12);
-      const m = Math.floor(Math.random() * 60);
-      return d.toLocaleDateString('tr-TR') + ' ' + String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0');
+      return '17.02.2026 00:00';
     }
 
     function getFilteredEntries() {
